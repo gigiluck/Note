@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMeeting(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.transcript is string && data.transcript.size() <= 100000 &&
+             data.summary is string && data.summary.size() <= 20000 &&
+             data.topics is list && data.topics.size() <= 15 &&
+             (data.topics.size() == 0 || (data.topics[0] is string && data.topics[0].size() <= 60)) &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+             data.starred is bool &&
+             (!('localAudioFileName' in data) || (data.localAudioFileName is string && data.localAudioFileName.size() <= 200)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidActionItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.meetingId is string && data.meetingId.size() <= 128 &&
+             (data.meetingId.size() == 0 || isValidId(data.meetingId)) &&
+             data.meetingTitle is string && data.meetingTitle.size() <= 150 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+             data.assignee is string && data.assignee.size() <= 100 &&
+             data.dueDateHint is string && data.dueDateHint.size() <= 100 &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/meetings/{meetingId} {
+      allow get: if isOwner(userId) && isValidId(meetingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(meetingId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'transcript', 'summary', 'topics',
+                         'durationSeconds', 'starred', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'transcript', 'summary', 'topics',
+                         'durationSeconds', 'starred', 'localAudioFileName',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidMeeting(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(meetingId) &&
+                       isValidMeeting(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'transcript', 'summary', 'topics',
+                           'durationSeconds', 'localAudioFileName', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(meetingId);
+    }
+
+    match /users/{userId}/actionItems/{itemId} {
+      allow get: if isOwner(userId) && isValidId(itemId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'meetingId', 'meetingTitle', 'title',
+                         'assignee', 'dueDateHint', 'priority', 'completed',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'meetingId', 'meetingTitle', 'title',
+                         'assignee', 'dueDateHint', 'priority', 'completed',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidActionItem(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidActionItem(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().meetingId == existing().meetingId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'assignee', 'dueDateHint', 'priority',
+                           'completed', 'meetingTitle', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+  }
+}

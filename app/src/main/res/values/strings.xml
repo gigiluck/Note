@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Notula AI</string>
+    <string name="app_tagline">Catatan rapat otomatis, transkrip, ringkasan &amp; ekspor Word</string>
+
+    <string name="auth_welcome_title">Rapat Lebih Fokus, Catatan Otomatis</string>
+    <string name="auth_welcome_subtitle">Rekam percakapan, dapatkan transkrip teks &amp; ringkasan real-time lengkap dengan daftar tugas, lalu ekspor ke Microsoft Word (.docx).</string>
+    <string name="auth_sign_in_google">Masuk dengan Google</string>
+    <string name="auth_sign_out">Keluar</string>
+
+    <string name="nav_meetings">Rapat</string>
+    <string name="nav_tasks">Tugas</string>
+
+    <string name="record_new_meeting">Rekam Rapat</string>
+    <string name="record_screen_title">Rekaman Rapat Langsung</string>
+    <string name="record_start">Mulai Rekam</string>
+    <string name="record_pause">Jeda</string>
+    <string name="record_resume">Lanjutkan</string>
+    <string name="record_stop_save">Selesai &amp; Simpan</string>
+    <string name="record_refresh_ai">Perbarui Ringkasan</string>
+    <string name="record_mic_permission_title">Izin Mikrofon Diperlukan</string>
+    <string name="record_mic_permission_desc">Notula AI membutuhkan akses mikrofon untuk merekam percakapan rapat dan membuat transkrip serta ringkasan otomatis.</string>
+    <string name="record_grant_permission">Izinkan Mikrofon</string>
+
+    <string name="tab_summary">Ringkasan</string>
+    <string name="tab_tasks">Daftar Tugas</string>
+    <string name="tab_transcript">Transkrip</string>
+
+    <string name="export_word">Ekspor Word (.docx)</string>
+    <string name="export_save_device">Simpan File .docx</string>
+    <string name="export_share">Bagikan ke Aplikasi Lain</string>
+    <string name="export_copy_text">Salin Ringkasan</string>
+
+    <string name="empty_meetings_title">Belum ada catatan rapat</string>
+    <string name="empty_meetings_subtitle">Ketuk tombol Rekam Rapat untuk mulai merekam percakapan dan menghasilkan notulen otomatis.</string>
+    <string name="empty_tasks_title">Belum ada daftar tugas</string>
+    <string name="empty_tasks_subtitle">Tugas yang terdeteksi dari rapat akan muncul otomatis di sini, atau tambahkan tugas secara manual.</string>
+</resources>

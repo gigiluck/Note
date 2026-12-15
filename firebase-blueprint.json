@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "Meeting": {
+      "title": "Meeting",
+      "description": "Recorded meeting with verbatim transcript, AI-generated real-time summary, topics, and metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Meeting title (1-150 chars)"
+        },
+        "transcript": {
+          "type": "string",
+          "description": "Full meeting transcript text"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Real-time AI meeting summary"
+        },
+        "topics": {
+          "type": "array",
+          "description": "Up to 15 short key topic labels"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Total recording duration in seconds"
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the meeting is starred by the user"
+        },
+        "localAudioFileName": {
+          "type": "string",
+          "description": "Optional local WAV recording filename for on-device playback"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp (submitted via FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (submitted via FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "transcript",
+        "summary",
+        "topics",
+        "durationSeconds",
+        "starred",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActionItem": {
+      "title": "ActionItem",
+      "description": "Action item / to-do task extracted from a meeting or added manually by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "meetingId": {
+          "type": "string",
+          "description": "Associated Meeting document ID (empty if standalone)"
+        },
+        "meetingTitle": {
+          "type": "string",
+          "description": "Snapshot title of the associated meeting"
+        },
+        "title": {
+          "type": "string",
+          "description": "Action item description (1-300 chars)"
+        },
+        "assignee": {
+          "type": "string",
+          "description": "Person responsible for the task"
+        },
+        "dueDateHint": {
+          "type": "string",
+          "description": "Optional deadline or timeframe hint"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Task priority level"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the action item has been completed"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp (submitted via FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp (submitted via FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "meetingId",
+        "meetingTitle",
+        "title",
+        "assignee",
+        "dueDateHint",
+        "priority",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/meetings/{meetingId}": {
+      "schema": {
+        "$ref": "#/entities/Meeting"
+      },
+      "description": "User-scoped meeting notes, transcripts, and real-time AI summaries"
+    },
+    "/users/{userId}/actionItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/ActionItem"
+      },
+      "description": "User-scoped action items and tasks extracted from meetings"
+    }
+  }
+}

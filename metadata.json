@@ -1,0 +1,6 @@
+{
+  "name": "Notula AI",
+  "description": "Aplikasi catatan rapat otomatis dengan perekaman percakapan, transkripsi teks, ringkasan real-time, daftar tugas, dan ekspor Word (.docx).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
