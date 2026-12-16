@@ -34,4 +34,14 @@
     <string name="empty_meetings_subtitle">Ketuk tombol Rekam Rapat untuk mulai merekam percakapan dan menghasilkan notulen otomatis.</string>
     <string name="empty_tasks_title">Belum ada daftar tugas</string>
     <string name="empty_tasks_subtitle">Tugas yang terdeteksi dari rapat akan muncul otomatis di sini, atau tambahkan tugas secara manual.</string>
+    <!-- TODO: PLACEHOLDER, bukan nilai asli.
+         Resource default_web_client_id seharusnya dihasilkan oleh plugin google-services
+         dari app/google-services.json (oauth_client dengan client_type == 3). File itu tidak
+         ada di repo ini, sehingga :app:compileDebugKotlin gagal dengan
+         "Unresolved reference 'default_web_client_id'" pada
+         app/src/main/java/com/example/auth/GoogleAuthHelper.kt:64 dan :111.
+         Ganti nilai di bawah dengan OAuth 2.0 Web Client ID asli dari Firebase Console
+         (Project settings > Your apps > OAuth 2.0 client IDs), atau hapus entri ini
+         setelah app/google-services.json ditambahkan ke repo. -->
+    <string name="default_web_client_id" translatable="false">REPLACE_WITH_WEB_CLIENT_ID.apps.googleusercontent.com</string>
 </resources>
