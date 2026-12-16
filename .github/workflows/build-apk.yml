@@ -5,6 +5,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publikasikan APK ke GitHub Releases (build tetap jalan; tanpa centang = tidak ada rilis baru)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,6 +17,11 @@ permissions:
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
+
+    env:
+      # Rilis GitHub hanya dibuat saat dispatch manual dengan input publish_release
+      # dicentang. Push ke main tetap membangun APK + mengunggah artifact, tanpa rilis.
+      PUBLISH_RELEASE: ${{ github.event_name == 'workflow_dispatch' && (inputs.publish_release == true || inputs.publish_release == 'true') }}
 
     steps:
       - name: Checkout repository
@@ -107,6 +117,7 @@ jobs:
 
       - name: Prepare APK release asset
         id: prepare_release_asset
+        if: env.PUBLISH_RELEASE == 'true'
         run: |
           STAGE_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/apk-release.XXXXXX")"
           TARGET_APK="${STAGE_DIR}/app-debug.apk"
@@ -119,6 +130,7 @@ jobs:
 
       - name: Publish APK to GitHub Releases
         id: publish_release
+        if: env.PUBLISH_RELEASE == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -164,6 +176,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
           PUBLISH_OUTCOME: ${{ steps.publish_release.outcome }}
+          PUBLISH_ENABLED: ${{ env.PUBLISH_RELEASE }}
           UPLOAD_OUTCOME: ${{ steps.upload_artifact.outcome }}
         run: |
           if [ "$PUBLISH_OUTCOME" = "success" ]; then
@@ -182,6 +195,24 @@ jobs:
               echo "- **Release Tag:** \`${RELEASE_TAG}\`"
               echo "- **Asset:** \`app-debug.apk\`"
               echo "- **Backup Artifact:** \`app-debug-apk\` remains available in GitHub Actions."
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$PUBLISH_ENABLED" != "true" ]; then
+            echo "GitHub Release publishing is skipped by design for event '${GITHUB_EVENT_NAME}' (publish_release=${PUBLISH_ENABLED})."
+            if [ "$UPLOAD_OUTCOME" = "success" ]; then
+              echo "Debug APK build succeeded; take the APK from the Actions artifact app-debug-apk."
+            else
+              echo "Debug APK build or artifact upload did not succeed."
+            fi
+            {
+              echo "### Debug APK built without a GitHub Release"
+              echo ""
+              echo "Publishing was skipped by design on this run, it is not a failure."
+              if [ "$UPLOAD_OUTCOME" = "success" ]; then
+                echo "The APK is available as the Actions artifact \`app-debug-apk\` of this run."
+                echo "Need a release? Run Actions > Build Debug APK > Run workflow and tick \`publish_release\`."
+              else
+                echo "The APK build or upload did not succeed, so there is no APK to download."
+              fi
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::GitHub Release publishing failed."
